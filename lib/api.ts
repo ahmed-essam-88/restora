@@ -73,7 +73,7 @@ add("POST", "/api/auth/register", "Create a customer account", async (c) => {
   const db = getDb(); const email = b.email.trim().toLowerCase();
   if (await db.one("SELECT 1 AS x FROM users WHERE email=?", [email])) throw new HttpError(409, "An account with this email already exists");
   // Emails listed in ADMIN_EMAILS become owner (administrator) when they register. No password is ever stored in the repo.
-  const role: Role = adminEmails().includes(email) ? "owner" : "customer";
+  const role: Role = "customer";
   const id = uid();
   await db.run("INSERT INTO users (id,email,name,phone,password_hash,role,created_at) VALUES (?,?,?,?,?,?,?)", [id, email, b.name.trim(), b.phone ?? null, hashPassword(b.password), role, now()]);
   await audit(id, "register", "user", id, { role }, c.ip);
