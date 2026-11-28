@@ -1,0 +1,16 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+:root { color-scheme: light; }
+body { @apply bg-cream text-ink font-sans antialiased; }
+h1,h2,h3 { @apply font-display; }
+.btn { @apply inline-flex items-center justify-center gap-2 rounded-full bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50; }
+.btn-ghost { @apply inline-flex items-center justify-center gap-2 rounded-full border border-brand-200 bg-white px-4 py-2 text-sm font-medium text-brand-800 transition hover:bg-brand-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400 disabled:opacity-50; }
+.btn-sm { @apply px-3 py-1.5 text-xs; }
+.btn-danger { @apply inline-flex items-center justify-center gap-2 rounded-full bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-50; }
+.card { @apply rounded-2xl border border-brand-100 bg-white shadow-sm; }
+.input { @apply w-full rounded-xl border border-brand-200 bg-white px-3 py-2 text-sm placeholder:text-stone-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-200; }
+.label { @apply mb-1 block text-xs font-semibold uppercase tracking-wide text-stone-600; }
+.badge { @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold; }
+.th { @apply px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-stone-500; }
+.td { @apply px-3 py-2 text-sm; }

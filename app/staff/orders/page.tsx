@@ -1,0 +1,27 @@
+"use client";
+import { useEffect, useState } from "react";
+import { useApi, api, money, StatusBadge, Err, STATUS_LABEL } from "@/lib/client";
+const NEXT: Record<string, string[]> = { confirmed: ["preparing"], preparing: ["ready"], ready: ["out_for_delivery", "completed"], out_for_delivery: ["completed"] };
+export default function Orders() {
+  const [status, setStatus] = useState(""); const { data, reload, error } = useApi<any>(`/api/staff/orders${status ? "?status=" + status : ""}`, [status]); const refunds = useApi<any>("/api/staff/refunds");
+  const [err, setErr] = useState(""); const [open, setOpen] = useState<any>(null);
+  useEffect(() => { const t = setInterval(() => { reload(); refunds.reload(); }, 5000); return () => clearInterval(t); }, []); // eslint-disable-line
+  const act = async (fn: () => Promise<any>) => { setErr(""); try { await fn(); await reload(); await refunds.reload(); } catch (e: any) { setErr(e.message); } };
+  const show = async (id: string) => setOpen((await api(`/api/staff/orders/${id}`)).order);
+  return (
+    <div className="space-y-6"><div className="flex flex-wrap items-center justify-between gap-2"><h1 className="text-2xl font-bold">Orders & payments</h1><select className="input w-48" value={status} onChange={(e) => setStatus(e.target.value)}><option value="">All statuses</option>{Object.entries(STATUS_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></div>
+      <Err msg={err || error} />
+      <div className="card overflow-x-auto"><table className="w-full"><thead><tr><th className="th">#</th><th className="th">Customer</th><th className="th">Type</th><th className="th">Total</th><th className="th">Payment</th><th className="th">Status</th><th className="th">Actions</th></tr></thead><tbody className="divide-y divide-brand-50">
+        {data?.orders.map((o: any) => (<tr key={o.id}><td className="td font-semibold"><button className="underline" onClick={() => show(o.id)}>{o.number}</button></td><td className="td">{o.customer_name}<br /><span className="text-xs text-stone-500">{o.phone}</span></td><td className="td">{o.type}{o.table_label ? ` ${o.table_label}` : ""}</td><td className="td">{money(o.total_cents)}</td>
+          <td className="td">{o.payment_method.replace("_", " ")}<br /><span className="text-xs text-stone-500">{o.payment_status}{o.submitted_reference ? ` · ref ${o.submitted_reference}` : ""}</span></td><td className="td"><StatusBadge s={o.status} /></td>
+          <td className="td"><div className="flex flex-wrap gap-1">
+            {o.status === "awaiting_payment" && !["cod", "cash"].includes(o.payment_method) && <><button className="btn btn-sm" onClick={() => act(() => api(`/api/staff/orders/${o.id}/verify-payment`, { body: { approve: true } }))}>Payment received</button><button className="btn-ghost btn-sm" onClick={() => confirm("Reject payment and cancel order?") && act(() => api(`/api/staff/orders/${o.id}/verify-payment`, { body: { approve: false } }))}>Reject</button></>}
+            {(NEXT[o.status] || []).filter((s) => !(s === "out_for_delivery" && o.type !== "delivery") && !(s === "completed" && o.type === "delivery" && o.status === "ready")).map((s) => <button key={s} className="btn-ghost btn-sm" onClick={() => act(() => api(`/api/staff/orders/${o.id}/status`, { body: { status: s } }))}>{STATUS_LABEL[s]}</button>)}
+            {!["completed", "cancelled"].includes(o.status) && <button className="btn-ghost btn-sm text-red-700" onClick={() => { const r = prompt("Reason for cancelling?"); if (r) act(() => api(`/api/staff/orders/${o.id}/status`, { body: { status: "cancelled", reason: r } })); }}>Cancel</button>}
+            {["paid", "partially_refunded"].includes(o.payment_status) && <button className="btn-ghost btn-sm" onClick={() => { const v = prompt(`Refund amount (max ${(o.total_cents / 100).toFixed(2)})`); if (v) act(() => api(`/api/staff/orders/${o.id}/refund`, { body: { amount_cents: Math.round(parseFloat(v) * 100), reason: "Staff refund" } })); }}>Refund…</button>}
+          </div></td></tr>))}</tbody></table></div>
+      {open && <div className="card p-4 text-sm"><div className="flex justify-between"><b>Order #{open.number}</b><button onClick={() => setOpen(null)}>Close</button></div>{open.items.map((i: any) => <p key={i.id}>{i.qty} × {i.name} {i.options.map((x: any) => x.name).join(", ")} {i.notes && `“${i.notes}”`}</p>)}<p className="mt-1 text-stone-600">{open.address} {open.notes && `· Note: ${open.notes}`}</p></div>}
+      <section><h2 className="mb-2 text-xl font-bold">Refund requests</h2><div className="card divide-y divide-brand-50">{refunds.data?.refunds.map((r: any) => <div key={r.id} className="flex flex-wrap items-center justify-between gap-2 p-3 text-sm"><span>Order #{r.number} · {money(r.amount_cents)} · {r.reason} · <b>{r.status}</b></span>{r.status === "requested" && <span className="flex gap-1"><button className="btn btn-sm" onClick={() => act(() => api(`/api/staff/refunds/${r.id}/decide`, { body: { approve: true } }))}>Approve</button><button className="btn-ghost btn-sm" onClick={() => act(() => api(`/api/staff/refunds/${r.id}/decide`, { body: { approve: false } }))}>Reject</button></span>}</div>)}{refunds.data && !refunds.data.refunds.length && <p className="p-4 text-sm text-stone-500">No refunds.</p>}</div><p className="mt-1 text-xs text-stone-500">Approving a refund records it. Return the money through the same channel you received it; RESTORA does not move money itself.</p></section>
+    </div>
+  );
+}

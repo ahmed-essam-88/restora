@@ -1,0 +1,8 @@
+import "./globals.css";
+import type { Metadata, Viewport } from "next";
+import Nav, { Footer } from "@/components/Nav";
+export const metadata: Metadata = { title: "RESTORA - Restaurant ordering, reservations and kitchen", description: "Complete restaurant management and online ordering platform.", icons: { icon: "/favicon.png", apple: "/icon-192.png" }, manifest: "/manifest.webmanifest" };
+export const viewport: Viewport = { themeColor: "#c94a14", width: "device-width", initialScale: 1 };
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (<html lang="en"><body><a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded focus:bg-white focus:p-2">Skip to content</a><Nav /><main id="main" className="mx-auto max-w-6xl px-4 py-6">{children}</main><Footer /></body></html>);
+}

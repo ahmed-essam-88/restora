@@ -1,0 +1,8 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment: { POSTGRES_USER: restora, POSTGRES_PASSWORD: restora, POSTGRES_DB: restora }
+    ports: ["5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+volumes: { pgdata: {} }
+# Then: DATABASE_URL=postgres://restora:restora@localhost:5432/restora npm run setup   (change the password for production)

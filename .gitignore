@@ -1,0 +1,12 @@
+node_modules
+.next
+.env
+.env.local
+data/
+uploads/
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+backups/
+tsconfig.tsbuildinfo
+next-env.d.ts
