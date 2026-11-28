@@ -15,7 +15,8 @@
     "backup": "tsx scripts/backup.ts",
     "audit": "node scripts/audit-deps.mjs",
     "test": "tsx --test tests/*.test.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "vercel-build": "if [ -n \"$DATABASE_URL\" ]; then SEED_DEMO_STAFF=0 npm run setup; fi && next build"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",
@@ -43,5 +44,7 @@
     "tsx": "^4.19.2",
     "typescript": "^5.6.3"
   },
-  "engines": { "node": ">=22.13" }
+  "engines": {
+    "node": ">=22.13"
+  }
 }

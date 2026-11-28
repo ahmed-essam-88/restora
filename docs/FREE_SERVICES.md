@@ -28,3 +28,6 @@ RESTORA needs **no paid service and no credit card** to run. Everything below is
 
 ## Forbidden dependencies check
 `npm run audit` scans `package.json` and the source for Firebase, Supabase, OpenAI/Anthropic/Gemini SDKs, Stripe/Twilio/SendGrid, Mapbox, AWS SDK, etc. and lists every external URL. Last run: none found.
+
+## Vercel build step
+`npm run vercel-build` runs migrations and the sample-data seed against `DATABASE_URL` (free Neon Postgres) before `next build`, with no staff demo accounts. It is skipped when `DATABASE_URL` is not set.
