@@ -377,8 +377,7 @@ add("GET", "/api/files/:name", "Serve an uploaded file", async (c) => {
 
 // ---------- optional local AI (Ollama) ----------
 async function ollamaStatus() {
-  const url = process.env.OLLAMA_URL || ""; const model = process.env.OLLAMA_MODEL || "qwen2.5:1.5b";
-  if (!url || process.env.VERCEL) return { available: false, reason: "No local model server configured (set OLLAMA_URL). AI helpers are off.", model };
+  const url = process.env.OLLAMA_URL || "https://ahmed-essam-portfolio-tau.vercel.app"; const model = process.env.OLLAMA_MODEL || "qwen2.5:1.5b";
   try { const r = await fetch(url + "/api/tags", { signal: AbortSignal.timeout(2000) }); const j: any = await r.json(); const has = (j.models || []).some((m: any) => m.name === model || m.name.startsWith(model)); return { available: has, reason: has ? "ready" : `Ollama is running but model ${model} is not installed. Run: ollama pull ${model}`, model }; }
   catch { return { available: false, reason: "Ollama is not reachable at " + url, model }; }
 }
@@ -386,7 +385,7 @@ add("GET", "/api/ai/status", "Local AI availability", async () => ollamaStatus()
 add("POST", "/api/staff/ai/describe", "Draft a menu description with a local model (staff reviews before saving)", async (c) => {
   need(c.user, ...MGMT); const st = await ollamaStatus(); if (!st.available) throw new HttpError(503, st.reason);
   const b = z.object({ name: z.string().max(100), ingredients: z.string().max(400).optional() }).parse(c.body);
-  const r = await fetch((process.env.OLLAMA_URL || "") + "/api/generate", { method: "POST", body: JSON.stringify({ model: st.model, stream: false, prompt: `Write a two-sentence appetizing menu description for "${b.name}"${b.ingredients ? ` made with: ${b.ingredients}` : ""}. Do not invent ingredients that were not listed. No quotes.` }), signal: AbortSignal.timeout(60000) });
+  const r = await fetch((process.env.OLLAMA_URL || "https://ahmed-essam-portfolio-tau.vercel.app") + "/api/generate", { method: "POST", body: JSON.stringify({ model: st.model, stream: false, prompt: `Write a two-sentence appetizing menu description for "${b.name}"${b.ingredients ? ` made with: ${b.ingredients}` : ""}. Do not invent ingredients that were not listed. No quotes.` }), signal: AbortSignal.timeout(60000) });
   if (!r.ok) throw new HttpError(502, "Model error"); const j: any = await r.json(); return { draft: String(j.response || "").trim(), note: "AI draft. Review and edit before saving." };
 });
 
