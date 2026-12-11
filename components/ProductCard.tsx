@@ -1,8 +1,10 @@
 "use client";
 import Link from "next/link";
+import { useLang } from "@/lib/lang";
 import { Star } from "lucide-react";
 import { money } from "@/lib/client";
 export default function ProductCard({ p, currency }: { p: any; currency: string }) {
+  const { t } = useLang();
   return (
     <Link href={`/menu/${p.id}`} className="card group overflow-hidden transition hover:-translate-y-0.5 hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400">
       <div className="aspect-[4/3] overflow-hidden bg-brand-50">{p.image ? <img src={p.image} alt={p.name} loading="lazy" className="h-full w-full object-cover transition group-hover:scale-105" /> : null}</div>
