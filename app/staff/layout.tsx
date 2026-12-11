@@ -18,10 +18,10 @@ export default function StaffLayout({ children }: { children: React.ReactNode })
   const { t } = useLang();
   const { user, loading } = useUser(); const path = usePathname(); const { lang, setLang } = useLang();
   if (loading) return <Spinner />;
-  if (!user || user.role === "customer") return <div className="py-12 text-center"><h1 className="text-2xl font-bold">{"Staff area"}</h1><p className="mt-2 text-stone-600">{"Sign in with a staff account."}</p><Link className="btn mt-4" href="/login?next=/staff">{"Sign in"}</Link></div>;
+  if (!user || user.role === "customer") return <div className="py-12 text-center"><h1 className="text-2xl font-bold">{t("Staff area", "مساحة الموظفين")}</h1><p className="mt-2 text-stone-600">{t("Sign in with a staff account.", "ادخل بحساب موظف.")}</p><Link className="btn mt-4" href="/login?next=/staff">{t("Sign in", "تسجيل الدخول")}</Link></div>;
   return (
     <div className="grid gap-6 md:grid-cols-[200px_1fr]">
-      <aside><div className="mb-2"><button onClick={() => setLang(lang === "ar" ? "en" : "ar")} className="rounded-full border border-brand-200 px-3 py-1 text-xs font-semibold text-brand-700 hover:bg-brand-50">{lang === "ar" ? "English" : "العربية"}</button></div><p className="mb-2 text-xs font-semibold uppercase tracking-wide text-stone-500">{t(user.role, ROLE_AR[user.role] || user.role)}{user.branch_id ? " · branch" : " · all branches"}</p>
+      <aside><div className="mb-2"><button onClick={() => setLang(lang === "ar" ? "en" : "ar")} className="rounded-full border border-brand-200 px-3 py-1 text-xs font-semibold text-brand-700 hover:bg-brand-50">{lang === "ar" ? "English" : "العربية"}</button></div><p className="mb-2 text-xs font-semibold uppercase tracking-wide text-stone-500">{t(user.role, ROLE_AR[user.role] || user.role)}{user.branch_id ? t(" · branch", " · فرع") : t(" · all branches", " · كل الفروع")}</p>
         <nav className="flex flex-wrap gap-1 md:flex-col" aria-label={"Staff"}>{NAV.filter((n) => n[2].includes(user.role)).map(([h, l]) => <Link key={h} href={h} className={`rounded-xl px-3 py-2 text-sm font-medium ${path === h ? "bg-brand-600 text-white" : "hover:bg-brand-100"}`}>{t(l, NAV_AR[l] || l)}</Link>)}</nav></aside>
       <section className="min-w-0">{children}</section>
     </div>
