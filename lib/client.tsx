@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
+import { useLang } from "@/lib/lang";
 
 export async function api<T = any>(path: string, opts: { method?: string; body?: any } = {}): Promise<T> {
   const r = await fetch(path, { method: opts.method || (opts.body ? "POST" : "GET"), headers: opts.body ? { "content-type": "application/json" } : undefined, body: opts.body ? JSON.stringify(opts.body) : undefined, credentials: "same-origin" });
@@ -47,6 +48,8 @@ export function useCart() {
 }
 export const STATUS_LABEL: Record<string, string> = { awaiting_payment: "Awaiting payment", confirmed: "Confirmed", preparing: "Preparing", ready: "Ready", out_for_delivery: "Out for delivery", completed: "Completed", cancelled: "Cancelled" };
 export const STATUS_COLOR: Record<string, string> = { awaiting_payment: "bg-amber-100 text-amber-800", confirmed: "bg-sky-100 text-sky-800", preparing: "bg-orange-100 text-orange-800", ready: "bg-emerald-100 text-emerald-800", out_for_delivery: "bg-violet-100 text-violet-800", completed: "bg-stone-200 text-stone-700", cancelled: "bg-red-100 text-red-700" };
-export function StatusBadge({ s }: { s: string }) { return <span className={`badge ${STATUS_COLOR[s] || "bg-stone-100 text-stone-700"}`}>{STATUS_LABEL[s] || s}</span>; }
+export const STATUS_LABEL_AR: Record<string, string> = { awaiting_payment: "بانتظار الدفع", confirmed: "مؤكد", preparing: "قيد التحضير", ready: "جاهز", out_for_delivery: "خرج للتوصيل", completed: "مكتمل", cancelled: "ملغي" };
+export function statusLabel(s: string, lang: "en" | "ar" = "en") { const m = lang === "ar" ? STATUS_LABEL_AR : STATUS_LABEL; return m[s] || s; }
+export function StatusBadge({ s }: { s: string }) { const { lang } = useLang(); return <span className={`badge ${STATUS_COLOR[s] || "bg-stone-100 text-stone-700"}`}>{statusLabel(s, lang)}</span>; }
 export function Err({ msg }: { msg: string }) { return msg ? <p role="alert" className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700">{msg}</p> : null; }
 export function Spinner() { return <p className="p-6 text-sm text-stone-500" role="status">Loading…</p>; }
