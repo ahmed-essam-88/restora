@@ -15,7 +15,7 @@ export default function Home() {
           <p className="text-sm font-semibold uppercase tracking-widest text-brand-100">{t("Fresh. Warm. Yours.", "طازة. سخنة. على مزاجك.")}</p>
           <h1 className="mt-2 text-4xl font-bold leading-tight md:text-5xl">{r.data?.restaurant?.name || "RESTORA"}</h1>
           <p className="mt-4 max-w-md text-brand-50">{t("Order for delivery or pickup, reserve a table, or scan the QR code at your table. Cash on delivery and bank transfer available.", "اطلب توصيل أو استلام، احجز ترابيزة، أو امسح الكود اللي على ترابيزتك. الدفع كاش عند الاستلام أو تحويل بنكي.")}</p>
-          <div className="mt-6 flex flex-wrap gap-3"><Link href="/menu" className="btn bg-white !text-brand-700 hover:!bg-brand-50">{t("Order now", "اطلب دلوقتي")} <ArrowRight size={16} /></Link><Link href="/reservations" className="btn-ghost !bg-transparent !text-white !border-white/50 hover:!bg-white/10">{t("Book a table", "احجز ترابيزة")}</Link></div>
+          <div className="mt-6 flex flex-wrap gap-3"><Link href="/menu" className="btn !bg-white !text-brand-700 shadow hover:!bg-brand-50" style={{ color: "#9a3412" }}>{t("Order now", "اطلب دلوقتي")} <ArrowRight size={16} /></Link><Link href="/reservations" className="btn-ghost !border-white/60 !bg-white/10 !text-white hover:!bg-white/20">{t("Book a table", "احجز ترابيزة")}</Link></div>
         </div>
         <div className="grid grid-cols-2 gap-3" aria-hidden="true">{(menu.data?.products || []).slice(0, 4).map((p: any) => <img key={p.id} src={p.image} alt="" className="aspect-square w-full rounded-2xl object-cover shadow-lg" />)}</div>
       </section>
